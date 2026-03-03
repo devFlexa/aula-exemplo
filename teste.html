@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treinamento de Operador: Estruturas de Dados na Matrix</title>
+    <style>
+        :root {
+            --matrix-green: #0f0;
+            --matrix-dark-green: #003300;
+            --bg-color: #050505;
+            --text-glow: 0 0 5px #0f0, 0 0 10px #0f0;
+            --box-glow: 0 0 10px #0f0, inset 0 0 10px #0f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg-color);
+            color: var(--matrix-green);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Matrix Rain Background */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.85);
+            box-shadow: 0 0 20px var(--matrix-dark-green);
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            text-shadow: var(--text-glow);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--matrix-green);
+            padding-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 5px #fff, 0 0 10px var(--matrix-green);
+            border-left: 5px solid var(--matrix-green);
+            padding-left: 15px;
+            background: linear-gradient(90deg, var(--matrix-dark-green) 0%, transparent 100%);
+        }
+
+        h3 {
+            font-size: 1.4em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            text-decoration: underline;
+        }
+
+        p {
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .terminal-block {
+            background-color: #000;
+            border: 1px solid var(--matrix-green);
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.2);
+            overflow-x: auto;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            color: #55ff55;
+            font-size: 1.05em;
+        }
+
+        .highlight {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .morpheus-quote {
+            font-style: italic;
+            border-left: 3px solid #fff;
+            padding-left: 15px;
+            margin: 30px 0;
+            color: #ccc;
+        }
+
+        /* Exercícios e Desafios */
+        .exercise-box, .challenge-box {
+            background: rgba(0, 50, 0, 0.6);
+            border: 2px dashed var(--matrix-green);
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 8px;
+        }
+
+        .challenge-box {
+            border-color: #ff0000;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .challenge-box h3 {
+            color: #ff4444;
+            text-shadow: 0 0 5px red;
+            margin-top: 0;
+        }
+
+        .exercise-box h3 {
+            margin-top: 0;
+            color: #ffff00;
+        }
+
+        details {
+            background: #111;
+            padding: 10px;
+            border: 1px solid var(--matrix-green);
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        summary {
+            font-weight: bold;
+            outline: none;
+        }
+
+        details p, details pre {
+            margin-top: 15px;
+            margin-bottom: 0;
+        }
+
+        .nav-menu {
+            background: #001100;
+            padding: 20px;
+            margin-bottom: 40px;
+            border: 1px solid var(--matrix-green);
+        }
+
+        .nav-menu ul {
+            list-style-type: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .nav-menu a {
+            color: var(--matrix-green);
+            text-decoration: none;
+            font-weight: bold;
+            padding: 5px 10px;
+            border: 1px solid transparent;
+            transition: 0.3s;
+        }
+
+        .nav-menu a:hover {
+            border-color: var(--matrix-green);
+            background: var(--matrix-dark-green);
+            box-shadow: var(--box-glow);
+        }
+
+        .diagram {
+            text-align: center;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #333;
+            background: #0a0a0a;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Fundo Animado -->
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="container">
+        <h1>SISTEMA DE TREINAMENTO ZION V2.4</h1>
+        
+        <div class="morpheus-quote">
+            "Eu só te posso mostrar a porta. És tu que tens de a atravessar. O que é a Matrix? Controlo. É um mundo de sonhos gerado por computador, construído para nos manter sob controlo... e tudo isso é feito de dados. Aprende a manipular as estruturas, e serás capaz de dobrar as regras." - Morpheus
+        </div>
+
+        <div class="nav-menu">
+            <h3>Índice de Módulos (Carregamento de Programas):</h3>
+            <ul>
+                <li><a href="#vetores">9.1 Vetores (Linhas de Código)</a></li>
+                <li><a href="#matrizes">9.2 Matrizes (A Grelha)</a></li>
+                <li><a href="#registos">9.3 Registos (Entidades)</a></li>
+                <li><a href="#pilhas">9.4 Pilhas (Histórico LIFO)</a></li>
+                <li><a href="#filas">9.5 Filas (Buffer FIFO)</a></li>
+                <li><a href="#desafio-final">Desafio do Arquiteto</a></li>
+            </ul>
+        </div>
+
+        <p>Bem-vindo, Operador. Para leres o código da Matrix (JavaScript), não precisas de olhar para a interface gráfica. Precisas de ver a informação pura. Como organizamos milhões de Agentes, armas, edifícios e simulações físicas? Através de <strong>Estruturas de Dados</strong>.</p>
+
+        <!-- ========================================== -->
+        <!-- MÓDULO 9.1: VETORES                        -->
+        <!-- ========================================== -->
+        <h2 id="vetores">9.1 Vetores (Arrays): A Linha de Código</h2>
+        <p>Um vetor é a estrutura mais fundamental. Imagine um corredor infinito no edifício do Arquiteto, com portas numeradas a partir do zero. Cada porta esconde um dado. Em JS, chamamos a isto de <code>Array</code>.</p>
+        
+        <div class="diagram">
+            [0: "Neo"] -> [1: "Trinity"] -> [2: "Morpheus"] -> [3: "Cypher"]
+        </div>
+
+        <p>Ao contrário de sistemas arcaicos (como C ou Java antigos), os Arrays na Matrix (JavaScript) são dinâmicos. Podem crescer, encolher e armazenar múltiplos tipos de dados simultaneamente (embora a boa prática sugira homogeneidade).</p>
+
+        <div class="terminal-block">
+<pre><code>// Inicializando a tripulação da Nebuchadnezzar
+let tripulacao = ["Neo", "Trinity", "Morpheus"];
+
+// Inserção tática (Push adiciona ao final)
+tripulacao.push("Tank");
+tripulacao.push("Dozer");
+
+// O Agente Smith eliminou o último membro (Pop remove do final)
+let baixa = tripulacao.pop(); 
+console.log(`Perdemos o: ${baixa}`); // Perda de Dozer
+
+// Aceder a um elemento específico
+console.log(`O Escolhido é: ${tripulacao[0]}`);
+
+// O método map() permite alterar a realidade de todos os elementos
+let statusTripulacao = tripulacao.map(membro => membro + " (Ligado)");
+console.log(statusTripulacao); 
+// ['Neo (Ligado)', 'Trinity (Ligado)', 'Morpheus (Ligado)', 'Tank (Ligado)']
+</code></pre>
+        </div>
+
+        <div class="exercise-box">
+            <h3>Exercício 9.1.A: A Falha na Matrix</h3>
+            <p>Tens um vetor de códigos binários intercetados dos Agentes. Precisas de encontrar e remover o código intruso ("000000").</p>
+            <p><code>let interceptacoes = ["10110", "11001", "000000", "11110"];</code></p>
+            <details>
+                <summary>Mostrar Solução Tática</summary>
+                <div class="terminal-block">
+<pre><code>let interceptacoes = ["10110", "11001", "000000", "11110"];
+
+// Método 1: splice()
+let indice = interceptacoes.indexOf("000000");
+if (indice !== -1) {
+    interceptacoes.splice(indice, 1);
+}
+
+// Método 2 (Mais elegante na Matrix): filter()
+let dadosLimpos = interceptacoes.filter(codigo => codigo !== "000000");
+console.log(dadosLimpos); // ["10110", "11001", "11110"]
+</code></pre>
+                </div>
+            </details>
+        </div>
+
+        <div class="challenge-box">
+            <h3>Desafio 9.1.B: O Despertar</h3>
+            <p>Cria um algoritmo que receba um array de números (ex: [1, 2, 3, 4, 5]) e devolva um novo array onde cada número foi multiplicado por si mesmo (quadrado), mas APENAS se o número original for par.</p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MÓDULO 9.2: MATRIZES                       -->
+        <!-- ========================================== -->
+        <h2 id="matrizes">9.2 Matrizes: A Grelha da Realidade</h2>
+        <p>A Matrix não é uma linha; é um espaço multidimensional. Uma Matriz é um vetor cujos elementos são outros vetores. Perfeito para simular a geografia de uma cidade, os píxeis de um ecrã ou um tabuleiro de xadrez onde combatemos programas desonestos.</p>
+
+        <div class="diagram">
+            L0: [0,0] [0,1] [0,2]<br>
+            L1: [1,0] [1,1] [1,2]<br>
+            L2: [2,0] [2,1] [2,2]
+        </div>
+
+        <p>Acedemos a uma matriz fornecendo duas coordenadas: <code>matriz[linha][coluna]</code> (Y e X).</p>
+
+        <div class="terminal-block">
+<pre><code>// O radar do Operador (0 = Vazio, 1 = Humano, 9 = Agente)
+let radarZion = [
+    [0, 0, 1, 0, 0],
+    [0, 1, 1, 0, 9],
+    [0, 0, 0, 0, 0],
+    [9, 0, 1, 0, 0]
+];
+
+// Localizar o primeiro Agente (9)
+for(let y = 0; y < radarZion.length; y++) {
+    for(let x = 0; x < radarZion[y].length; x++) {
+        if(radarZion[y][x] === 9) {
+            console.log(`ALERTA: Agente detetado na coordenada Setor ${y}, Bloco ${x}!`);
+        }
+    }
+}
+</code></pre>
+        </div>
+
+        <div class="exercise-box">
+            <h3>Exercício 9.2.A: Rastreio de Área</h3>
+            <p>Dado o <code>radarZion</code> acima, escreve um código que conte o número total de Humanos (1) presentes na simulação.</p>
+            <details>
+                <summary>Mostrar Solução</summary>
+                <div class="terminal-block">
+<pre><code>let totalHumanos = 0;
+for(let linha of radarZion) {
+    for(let entidade of linha) {
+        if(entidade === 1) totalHumanos++;
+    }
+}
+console.log(`Humanos detetados: ${totalHumanos}`); // Saída: 4
+</code></pre>
+                </div>
+            </details>
+        </div>
+
+        <div class="challenge-box">
+            <h3>Desafio 9.2.B: O Manipulador de Terreno</h3>
+            <p>Escreve uma função que receba uma matriz quadrada (ex: 3x3) e devolva a mesma matriz, mas com todos os valores da sua <strong>diagonal principal</strong> substituídos pela palavra "NEO".</p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MÓDULO 9.3: REGISTOS (OBJETOS)             -->
+        <!-- ========================================== -->
+        <h2 id="registos">9.3 Registos (Objetos): Entidades do Sistema</h2>
+        <p>Um vetor de dados desconexos é inútil. "Smith", "Programa", 99, verdadeiro. O que significa isto? Em JS, usamos <strong>Objetos Literais</strong> (o equivalente aos Registos ou Structs) para encapsular características e comportamentos de uma única entidade.</p>
+
+        <p>Tudo na Matrix é um objeto. Cada pílula, cada arma, cada pessoa ligada.</p>
+
+        <div class="terminal-block">
+<pre><code>// Definindo a anomalia do sistema
+let theOne = {
+    nomeReal: "Thomas Anderson",
+    alias: "Neo",
+    nivelDeAcesso: "Admin",
+    vivo: true,
+    habilidades: ["Kung Fu", "Desviar de Balas", "Voo"],
+    
+    // O objeto tem comportamentos (Métodos)
+    despertar: function() {
+        if(this.vivo) {
+            console.log("Eu conheço Kung Fu.");
+            return true;
+        }
+        return false;
+    }
+};
+
+// Ler dados via Dot Notation (Ponto) ou Bracket Notation (Parênteses Retos)
+console.log(`Alvo: ${theOne.alias}`);
+console.log(`Habilidade principal: ${theOne.habilidades[0]}`);
+
+// Modificar a entidade em tempo real
+theOne.habilidades.push("Parar Balas no Ar");
+theOne.despertar();
+</code></pre>
+        </div>
+
+        <div class="exercise-box">
+            <h3>Exercício 9.3.A: Atualização de Software</h3>
+            <p>Cria um objeto chamado <code>hovercraft</code> com as propriedades: nome (string), capacidade (numero) e passageiros (array vazio). Depois, cria um método dentro do objeto chamado <code>embarcar(nome)</code> que adiciona uma pessoa ao array de passageiros, se a capacidade não tiver sido excedida.</p>
+            <details>
+                <summary>Mostrar Solução do Construtor</summary>
+                <div class="terminal-block">
+<pre><code>let hovercraft = {
+    nome: "Osiris",
+    capacidade: 3,
+    passageiros: [],
+    embarcar: function(pessoa) {
+        if (this.passageiros.length < this.capacidade) {
+            this.passageiros.push(pessoa);
+            console.log(`${pessoa} embarcou na ${this.nome}.`);
+        } else {
+            console.log(`Aviso: ${this.nome} está com lotação máxima!`);
+        }
+    }
+};
+
+hovercraft.embarcar("Jue");
+hovercraft.embarcar("Thadeus");
+hovercraft.embarcar("Robbie");
+hovercraft.embarcar("Agente"); // Falhará por lotação
+</code></pre>
+                </div>
+            </details>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MÓDULO 9.4: PILHAS (STACKS)                -->
+        <!-- ========================================== -->
+        <h2 id="pilhas">9.4 Pilhas (Stacks): O Histórico de Saltos</h2>
+        <p>Uma pilha obedece estritamente à regra <strong>LIFO</strong> (<em>Last In, First Out</em> - O Último a Entrar é o Primeiro a Sair). Na computação da Matrix, usamos pilhas para rastrear o Histórico de Ações (para o comando CTRL+Z) ou a Pilha de Chamadas (Call Stack) das funções do sistema.</p>
+
+        <div class="diagram">
+            TOPO DA PILHA<br>
+            | [Memória: Salto sobre Prédio] |  <- Pop() retira daqui<br>
+            | [Memória: Luta no Dojo]       |<br>
+            | [Memória: Pílula Vermelha]    |<br>
+            BASE DA PILHA
+        </div>
+
+        <p>Embora possamos usar um Array com <code>push()</code> e <code>pop()</code>, no mundo real estruturamos isto numa <strong>Classe</strong> para impedir que outros programas (ou maus programadores) acedam ao meio da pilha e corrompam a linha temporal.</p>
+
+        <div class="terminal-block">
+<pre><code>class PilhaDeMemorias {
+    constructor() {
+        this.itens = [];
+    }
+
+    // Adiciona memória (Push)
+    lembrar(memoria) {
+        this.itens.push(memoria);
+        console.log(`Memória guardada: ${memoria}`);
+    }
+
+    // Esquece a memória mais recente (Pop)
+    esquecer() {
+        if (this.itens.length === 0) return "A mente está vazia.";
+        return this.itens.pop();
+    }
+
+    // Olha para a memória mais recente sem a apagar (Peek)
+    ultimaMemoria() {
+        return this.itens[this.itens.length - 1];
+    }
+}
+
+const menteNeo = new PilhaDeMemorias();
+menteNeo.lembrar("Gato Preto");
+menteNeo.lembrar("Déjà Vu"); // A última a entrar
+console.log(`Inspecionando: ${menteNeo.ultimaMemoria()}`); 
+console.log(`Apagando: ${menteNeo.esquecer()}`); // Retira "Déjà Vu"
+</code></pre>
+        </div>
+
+        <div class="challenge-box">
+            <h3>Desafio 9.4.B: O Verificador de Portais</h3>
+            <p>Na programação, pilhas são usadas para validar a sintaxe (ex: parênteses abertos/fechados). Cria uma função que receba uma string de código da Matrix (ex: "{ [ ( ) ] }") e use uma Pilha para verificar se todos os símbolos abertos foram fechados na ordem correta.</p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MÓDULO 9.5: FILAS (QUEUES)                 -->
+        <!-- ========================================== -->
+        <h2 id="filas">9.5 Filas (Queues): O Buffer de Carregamento</h2>
+        <p>Ao contrário das pilhas, as filas operam sob a lei <strong>FIFO</strong> (<em>First In, First Out</em> - O Primeiro a Entrar é o Primeiro a Sair). Quando carregamos armas para o Construct, elas entram num tubo e saem pela mesma ordem. O servidor central gere as requisições de rede com filas.</p>
+
+        <div class="diagram">
+            SAÍDA (shift) <- [Primeiro] [Segundo] [Terceiro] <- ENTRADA (push)
+        </div>
+
+        <p>Implementar uma fila com arrays usando <code>shift()</code> em JavaScript é perigoso para sistemas vitais com milhões de dados, pois o <code>shift()</code> força o motor JS a reindexar TODOS os elementos restantes. Abaixo, construímos uma Fila otimizada.</p>
+
+        <div class="terminal-block">
+<pre><code>class FilaDeArmas {
+    constructor() {
+        this.itens = {};
+        this.frente = 0; // Ponteiro para o início
+        this.tras = 0;   // Ponteiro para o fim
+    }
+
+    // Enfileirar (Enqueue)
+    carregar(arma) {
+        this.itens[this.tras] = arma;
+        this.tras++;
+    }
+
+    // Desenfileirar (Dequeue) - O(1) de performance!
+    despachar() {
+        if (this.frente === this.tras) return "Sem armas disponíveis.";
+        
+        const arma = this.itens[this.frente];
+        delete this.itens[this.frente]; // Liberta a memória (Garbage Collection)
+        this.frente++;
+        return arma;
+    }
+    
+    tamanho() {
+        return this.tras - this.frente;
+    }
+}
+
+const construct = new FilaDeArmas();
+construct.carregar("Glock 9mm");
+construct.carregar("Micro Uzi");
+construct.carregar("M16");
+
+console.log(`Armas a aguardar: ${construct.tamanho()}`);
+console.log(`Arma entregue: ${construct.despachar()}`); // Entrega Glock 9mm
+console.log(`Próxima da fila: ${construct.itens[construct.frente]}`); // Mostra Micro Uzi
+</code></pre>
+        </div>
+
+        <div class="exercise-box">
+            <h3>Exercício 9.5.A: Linha Telefónica de Saída</h3>
+            <p>Morpheus, Trinity e Neo precisam de sair da Matrix por um telefone analógico. Apenas um passa de cada vez. Cria um array simples que atue como fila. Adiciona os três, e retira-os um a um, imprimindo no ecrã "[Nome] foi desconectado".</p>
+            <details>
+                <summary>Mostrar Solução</summary>
+                <div class="terminal-block">
+<pre><code>let linhaTelefonica = [];
+linhaTelefonica.push("Morpheus");
+linhaTelefonica.push("Trinity");
+linhaTelefonica.push("Neo");
+
+while(linhaTelefonica.length > 0) {
+    let salvo = linhaTelefonica.shift();
+    console.log(`${salvo} foi desconectado(a) da Matrix.`);
+}
+// Ordem de saída será exata à de entrada.
+</code></pre>
+                </div>
+            </details>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- DESAFIO FINAL                              -->
+        <!-- ========================================== -->
+        <h2 id="desafio-final">Desafio do Arquiteto (Avaliação Final)</h2>
+        <div class="challenge-box">
+            <h3>Projeto de Integração de Sistemas</h3>
+            <p>Chegaste à Fonte. O Arquiteto exige que proves o teu domínio combinando múltiplas estruturas de dados.</p>
+            <p><strong>Missão:</strong> Construir um sistema de processamento de entidades.</p>
+            <ol>
+                <li>Cria uma <strong>Fila (Queue)</strong> de programas corrompidos que precisam de análise.</li>
+                <li>Cada programa na fila deve ser um <strong>Objeto (Registo)</strong> com propriedades: <code>id</code>, <code>nome</code> e um vetor de <code>códigosMaliciosos</code>.</li>
+                <li>Retira um programa da Fila de cada vez. Percorre a sua <strong>Matriz (Array de Arrays)</strong> de memória interna.</li>
+                <li>Se encontrares um vírus na matriz da memória, adiciona-o a uma <strong>Pilha (Stack)</strong> de quarentena.</li>
+            </ol>
+            <p><em>Este desafio não possui resposta oculta. Terás de abrir a tua consola de desenvolvimento (F12), escrever o código e garantir que a tua lógica não falha. Se falhar, os Agentes encontram-te.</em></p>
+        </div>
+
+        <div style="text-align: center; margin-top: 50px;">
+            <p><em>"Eu não conheço o futuro. Não vim aqui para vos dizer como isto vai acabar. Vim aqui para vos dizer como vai começar."</em></p>
+            <p><strong>SISTEMA TERMINADO. BOA SORTE, OPERADOR.</strong></p>
+        </div>
+    </div>
+
+    <script>
+        // Efeito Matrix de chuva de caracteres no Canvas de Fundo
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレゲゼデベペオォコソトノホモヨョロゴゾドボポヴッン';
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const nums = '0123456789';
+
+        const alphabet = katakana + latin + nums;
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        const drops = [];
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        const draw = () => {
+            // Fundo semi-transparente para o rasto das letras
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                
+                // Desenha a letra
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                // Reinicia a gota aleatoriamente no topo após sair do ecrã
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+
+                drops[i]++;
+            }
+        };
+
+        // Redimensionar canvas se a janela mudar de tamanho
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        setInterval(draw, 30);
+    </script>
+</body>
+</html>
